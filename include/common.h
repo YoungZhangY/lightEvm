@@ -26,8 +26,10 @@ typedef enum {
 
 // 常量定义
 #define MAX_STACK_SIZE 1024
-#define MAX_MEMORY_SIZE 1024 * 1024  // 1MB
+#define MAX_MEMORY_SIZE (1024 * 1024)  // 1MB
 #define DEFAULT_GAS_LIMIT 1000000
+#define MEMORY_PAGE_SIZE 4096  // 内存页大小4KB
+#define HEX_DUMP_BYTES_PER_LINE 16  // 十六进制显示每行字节数
 
 // 调试宏
 #ifdef DEBUG
@@ -44,5 +46,18 @@ typedef enum {
             return error; \
         } \
     } while(0)
+
+// 安全的算术运算辅助函数（内联）
+static inline bool safe_divide(word a, word b, word *result) {
+    if (b == 0) return false;
+    *result = a / b;
+    return true;
+}
+
+static inline bool safe_modulo(word a, word b, word *result) {
+    if (b == 0) return false;
+    *result = a % b;
+    return true;
+}
 
 #endif // COMMON_H

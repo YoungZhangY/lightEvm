@@ -14,6 +14,7 @@ evm_error_t stack_init(evm_stack_t *stack);
 evm_error_t stack_push(evm_stack_t *stack, word value);
 evm_error_t stack_pop(evm_stack_t *stack, word *value);
 evm_error_t stack_peek(const evm_stack_t *stack, int depth, word *value);
+evm_error_t stack_swap(evm_stack_t *stack, int depth);  // 交换栈顶与指定深度的元素
 bool stack_is_empty(const evm_stack_t *stack);
 bool stack_is_full(const evm_stack_t *stack);
 int stack_size(const evm_stack_t *stack);

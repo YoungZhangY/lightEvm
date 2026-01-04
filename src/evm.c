@@ -1,18 +1,5 @@
 #include "evm.h"
 
-// 安全的算术运算（检查除零）
-static inline bool safe_divide(word a, word b, word *result) {
-    if (b == 0) return false;
-    *result = a / b;
-    return true;
-}
-
-static inline bool safe_modulo(word a, word b, word *result) {
-    if (b == 0) return false;
-    *result = a % b;
-    return true;
-}
-
 // 执行指令的主函数
 evm_error_t execute_instruction(evm_t *evm, opcode_t opcode) {
     evm_stack_t *stack = &evm->stack;
@@ -316,16 +303,8 @@ evm_error_t execute_instruction(evm_t *evm, opcode_t opcode) {
             // 处理SWAP指令
             if (opcode >= OP_SWAP1 && opcode <= OP_SWAP16) {
                 int depth = opcode - OP_SWAP1 + 1;
-                word top_val, swap_val;
-
-                err = stack_peek(stack, 0, &top_val);
+                err = stack_swap(stack, depth);
                 if (err != EVM_SUCCESS) return err;
-                err = stack_peek(stack, depth, &swap_val);
-                if (err != EVM_SUCCESS) return err;
-
-                // 直接修改堆栈数据（注意：这里为了简化直接访问内部数据）
-                stack->data[stack->top] = swap_val;
-                stack->data[stack->top - depth] = top_val;
 
                 (*pc)++;
                 DEBUG_PRINT("SWAP%d: 交换栈顶与位置 %d 的值", depth, depth);
@@ -345,22 +324,25 @@ evm_error_t evm_init(evm_t *evm, const byte *code, dword code_size, dword gas_li
         return EVM_ERROR_INVALID_OPCODE;
     }
 
-    // 初始化堆栈
+    // 初始化堆栈（栈分配，不需要显式释放）
     evm_error_t result = stack_init(&evm->stack);
     if (result != EVM_SUCCESS) {
         return result;
     }
 
-    // 初始化内存
+    // 初始化内存（可能分配堆内存）
     result = memory_init(&evm->memory);
     if (result != EVM_SUCCESS) {
+        // stack不需要清理，直接返回错误
         return result;
     }
 
-    // 复制代码
+    // 分配代码内存（最后分配，减少清理负担）
     evm->code = malloc(code_size);
     if (!evm->code) {
+        // 清理已分配的内存资源
         memory_free(&evm->memory);
+        // stack不需要清理
         return EVM_ERROR_OUT_OF_MEMORY;
     }
     memcpy(evm->code, code, code_size);

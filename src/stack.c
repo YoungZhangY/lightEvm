@@ -57,6 +57,33 @@ evm_error_t stack_peek(const evm_stack_t *stack, int depth, word *value) {
     return EVM_SUCCESS;
 }
 
+// 交换栈顶元素与指定深度的元素
+evm_error_t stack_swap(evm_stack_t *stack, int depth) {
+    if (!stack) {
+        return EVM_ERROR_INVALID_OPCODE;
+    }
+
+    // depth为1表示交换栈顶和栈顶下方的第1个元素
+    if (depth < 1 || depth > 16) {
+        DEBUG_PRINT("SWAP: 无效的深度 %d (有效范围: 1-16)", depth);
+        return EVM_ERROR_INVALID_OPCODE;
+    }
+
+    // 检查堆栈是否有足够的元素
+    if (stack->top < depth) {
+        DEBUG_PRINT("SWAP: 堆栈元素不足，当前深度=%d, 需要=%d", stack->top + 1, depth + 1);
+        return EVM_ERROR_STACK_UNDERFLOW;
+    }
+
+    // 交换元素
+    word temp = stack->data[stack->top];
+    stack->data[stack->top] = stack->data[stack->top - depth];
+    stack->data[stack->top - depth] = temp;
+
+    DEBUG_PRINT("堆栈交换: 位置%d <-> 位置%d", stack->top, stack->top - depth);
+    return EVM_SUCCESS;
+}
+
 // 检查堆栈是否为空
 bool stack_is_empty(const evm_stack_t *stack) {
     return stack ? stack->top < 0 : true;

@@ -42,9 +42,8 @@ evm_error_t memory_resize(evm_memory_t *memory, dword new_size) {
 
     // 如果新大小超过已分配空间，重新分配
     if (new_size > memory->allocated) {
-        // 按页分配，每页4KB
-        dword page_size = 4096;
-        dword new_allocated = ((new_size + page_size - 1) / page_size) * page_size;
+        // 按页分配，每页MEMORY_PAGE_SIZE
+        dword new_allocated = ((new_size + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE) * MEMORY_PAGE_SIZE;
 
         byte *new_data = realloc(memory->data, new_allocated);
         CHECK_ERROR(!new_data, EVM_ERROR_OUT_OF_MEMORY);
@@ -155,21 +154,21 @@ void memory_print(const evm_memory_t *memory, dword start, dword length) {
     }
 
     printf("=== 内存内容 (偏移: %u-%u) ===\n", start, end - 1);
-    for (dword i = start; i < end; i += 16) {
+    for (dword i = start; i < end; i += HEX_DUMP_BYTES_PER_LINE) {
         printf("  %04x: ", i);
 
         // 十六进制显示
-        for (dword j = 0; j < 16 && i + j < end; j++) {
+        for (dword j = 0; j < HEX_DUMP_BYTES_PER_LINE && i + j < end; j++) {
             printf("%02x ", memory->data[i + j]);
         }
 
         // 补空格
-        for (dword j = i + 16; j < i + 16 && j < end + (16 - (end - start) % 16); j++) {
+        for (dword j = i + HEX_DUMP_BYTES_PER_LINE; j < i + HEX_DUMP_BYTES_PER_LINE && j < end + (HEX_DUMP_BYTES_PER_LINE - (end - start) % HEX_DUMP_BYTES_PER_LINE); j++) {
             printf("   ");
         }
 
         // ASCII显示
-        for (dword j = 0; j < 16 && i + j < end; j++) {
+        for (dword j = 0; j < HEX_DUMP_BYTES_PER_LINE && i + j < end; j++) {
             byte c = memory->data[i + j];
             printf("%c", (c >= 32 && c <= 126) ? c : '.');
         }

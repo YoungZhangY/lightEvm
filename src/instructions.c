@@ -1,25 +1,5 @@
 #include "instructions.h"
 
-// 辅助函数：从EVM结构中获取堆栈和内存的宏
-#define GET_STACK(evm) (&((evm)->stack))
-#define GET_MEMORY(evm) (&((evm)->memory))
-#define GET_CODE(evm) ((evm)->code)
-#define GET_CODE_SIZE(evm) ((evm)->code_size)
-#define GET_PC(evm) ((evm)->pc)
-
-// 安全的算术运算（检查除零）
-static inline bool safe_divide(word a, word b, word *result) {
-    if (b == 0) return false;
-    *result = a / b;
-    return true;
-}
-
-static inline bool safe_modulo(word a, word b, word *result) {
-    if (b == 0) return false;
-    *result = a % b;
-    return true;
-}
-
 // 获取PUSH指令的字节数
 int get_push_byte_count(opcode_t opcode) {
     if (opcode >= OP_PUSH1 && opcode <= OP_PUSH32) {
